@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `glab-auth-guard.sh` reads the hook input Claude Code actually sends: `tool_response` (stdout and stderr) for `PostToolUse` and `error` for `PostToolUseFailure`. It used to read an `output` field that does not exist, so it never detected an auth error.
+- The hook answers with `hookSpecificOutput.additionalContext` under the event that fired, instead of a top-level `additionalContext`.
+- A bare `401` no longer counts as an auth error, since issue and merge request numbers can contain it; `401 Unauthorized` still does.
+- The hook ignores commands other than `glab`, for manual installs that lack the `if` filter, and runs with `set -euo pipefail`. It checks for `jq` and warns when it is missing.
+
 ## [1.126.0] - 2026-10-30
 
 ### Changed
