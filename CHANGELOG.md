@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A bare `401` no longer counts as an auth error, since issue and merge request numbers can contain it; `401 Unauthorized` still does.
 - The hook ignores commands other than `glab`, for manual installs that lack the `if` filter, and runs with `set -euo pipefail`. It checks for `jq` and warns when it is missing.
 
+### Added
+
+- A GitHub Actions workflow that runs ShellCheck on every tracked shell script.
+
 ## [1.126.0] - 2026-10-30
 
 ### Changed
