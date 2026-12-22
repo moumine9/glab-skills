@@ -12,6 +12,7 @@ This repo has four skills covering common GitLab operations: auth, merge request
 
 - `glab` CLI installed (documentation and skills verified against **1.126.0**)
 - Claude Code installed
+- `jq`, for the auth guard hook (without it the hook only prints a warning)
 
 ---
 
@@ -65,7 +66,7 @@ Check your current auth status:
 glab auth status
 ```
 
-The `glab-auth-guard.sh` hook runs after every Bash tool call. When it detects an authentication error in glab output, it tells Claude to prompt you to run `glab auth login`.
+The `glab-auth-guard.sh` hook runs after each Bash call that uses `glab`, whether it succeeds or fails. When it detects an authentication error in the glab output or error, it tells Claude to prompt you to run `glab auth login`.
 
 ---
 
@@ -129,7 +130,7 @@ cp hooks/glab-auth-guard.sh ~/.claude/hooks/
 chmod +x ~/.claude/hooks/glab-auth-guard.sh
 ```
 
-Add the following entry to `~/.claude/settings.json` under `hooks.PostToolUse`:
+Add the following entry to `~/.claude/settings.json` under both `hooks.PostToolUse` and `hooks.PostToolUseFailure`, so the hook also sees commands that exit with an error:
 
 ```json
 {
@@ -137,6 +138,7 @@ Add the following entry to `~/.claude/settings.json` under `hooks.PostToolUse`:
   "hooks": [
     {
       "type": "command",
+      "if": "Bash(glab *)",
       "command": "bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/glab-auth-guard.sh\""
     }
   ]
@@ -176,7 +178,7 @@ Skills with `disable-model-invocation: true` require explicit invocation. Claude
 |------|---------|--------------|
 | glab-auth-guard.sh | PostToolUse + PostToolUseFailure (Bash) | Detects auth errors in glab output and tells Claude to prompt for authentication |
 
-The hook uses an `if: "Bash(glab *)"` condition so it only spawns when a `glab` command is involved, not on every Bash call.
+The hook uses an `if: "Bash(glab *)"` condition so it only spawns when a `glab` command is involved, not on every Bash call, and checks the command again itself. It reads `tool_response` (stdout and stderr) after a successful call and `error` after a failed one, and answers with `hookSpecificOutput.additionalContext`. It needs `jq`; without it the hook exits with a warning and does nothing else. A bare `401` is not treated as an auth error, since issue and merge request numbers can contain it; `401 Unauthorized` is.
 
 ### Settings
 
